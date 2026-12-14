@@ -1,0 +1,22 @@
+# Watershed mask code -> class ID for CholecSeg8k.
+# Codes from the dataset description (read as DECIMAL, see docs/dataset_description.md),
+# checked against the data with scripts/collect_codes.py and scripts/name_codes.py.
+
+ignore_index: 255     # class ID for pixels the model must ignore
+
+classes:
+  - {id: 0, name: 'Black Background',      code: 50}
+  - {id: 1,  name: Abdominal Wall,         code: 11}
+  - {id: 2,  name: Liver,                  code: 21}
+  - {id: 3,  name: Gastrointestinal Tract, code: 13}
+  - {id: 4,  name: Fat,                    code: 12}
+  - {id: 5,  name: Grasper,                code: 31}
+  - {id: 6,  name: Connective Tissue,      code: 23}
+  - {id: 7,  name: Blood,                  code: 24}
+  - {id: 8,  name: Cystic Duct,            code: 25}
+  - {id: 9,  name: L-hook Electrocautery,  code: 32}
+  - {id: 10, name: Gallbladder,            code: 22}
+  - {id: 11, name: Hepatic Vein,           code: 33}
+  - {id: 12, name: Liver Ligament,         code: 5}
+
+known_ignore_codes: [0, 255]   # seen in the data, not classes (see docs)
