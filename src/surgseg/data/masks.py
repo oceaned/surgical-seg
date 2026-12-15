@@ -76,3 +76,11 @@ def colorize(label, palette=PALETTE):
     lut = np.full((256, 3), 255, dtype=np.uint8)
     lut[: len(palette)] = palette
     return lut[label]
+
+
+def read_image(path):
+    """Read an image as an H x W x 3 RGB uint8 array."""
+    img = cv2.imread(str(path))
+    if img is None:
+        raise FileNotFoundError(f"Could not read image: {path}")
+    return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
