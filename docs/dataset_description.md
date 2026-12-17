@@ -5,10 +5,17 @@ Source: https://www.kaggle.com/datasets/newslab/cholecseg8k
 
 ## Our notes after checking the data
 
-- The "RGB hexcode" column in the table below is wrong: the values are decimal, not hex. For example `#505050` means the grey value 50, not 80 (0x50 = 80). Our survey of the masks found exactly the decimal codes.
+- The "RGB hexcode" column in the table below is wrong: the values are decimal, not hex.  For example `#505050` means the grey value 50, not 80 (0x50 = 80). Our survey of the masks found exactly the decimal codes.
 - Watershed masks also contain code **255**: a 1-pixel frame around the image, and in video43 and video52 the outlines between all regions. Not a class: mapped to "ignore".
 - One frame (video01, frame 400) contains 3 pixels of code **0** on a boundary. Annotation glitch: mapped to "ignore".
 - Class codes were checked visually: instruments, background, liver and blood match clearly. Tissue classes could not be verified without clinical expertise; code 5 (liver ligament) is rare.
+- Class statistics over all 8,080 frames: see `outputs/class_stats.csv` (from
+  `scripts/class_stats.py`). Background, abdominal wall, liver and fat = 85% of pixels.
+- Several classes are annotated in very few videos: hepatic vein (video12 only),
+  blood (video01 only), liver ligament (video09 only), connective tissue (video01,
+  video12), cystic duct (video01, video12, video17). Connective tissue and blood are
+  surely present in other videos, so this reflects annotation choices per video.
+  Consequence: with a split by video, these classes cannot be both trained and tested.
 
 ## Original description
 
