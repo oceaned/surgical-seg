@@ -6,13 +6,15 @@ import numpy as np
 from surgseg.data.index import list_frames
 from surgseg.data.masks import build_lut, load_mapping
 from surgseg.data.stats import class_counts
+from surgseg.config import load_config
 
 N_CLASSES = 13
 
 
 def main():
-    frames = list_frames("data/raw/cholecseg8k")
-    code_to_id, names, ignore, known_ignore = load_mapping("configs/class_mapping.yaml")
+    cfg = load_config()
+    frames = list_frames(cfg["data"]["root"])
+    code_to_id, names, ignore, known_ignore = load_mapping(cfg["data"]["mapping"])
     lut = build_lut(code_to_id, ignore)
 
     # Group the frames by video

@@ -1,0 +1,18 @@
+# Data pipeline settings. Paths are relative to the repo root.
+
+data:
+  root: data/raw/cholecseg8k           # folder containing video01/, video09/, ...
+  mapping: configs/class_mapping.yaml
+
+preprocess:
+  size: [512, 288]                     # (width, height); keeps the 854x480 aspect ratio
+
+augment:                               # training only; names = augment() parameters
+  hflip_p: 0.5
+  rotate_p: 0.5
+  max_angle: 10                        # degrees
+  bc_p: 0.5
+  contrast: 0.15                       # alpha in [1 - c, 1 + c]
+  brightness: 20                       # beta in [-b, +b], 0-255 scale
+  blur_p: 0.2
+  blur_kernels: [3, 5]

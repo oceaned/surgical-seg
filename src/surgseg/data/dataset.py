@@ -45,3 +45,14 @@ class CholecSegDataset(Dataset):
     def video_ids(self):
         """The video of every sample, in order (used to check the split by video)."""
         return [f.video_id for f in self.frames]
+
+
+def build_dataset(cfg, frames, train):
+    """A CholecSegDataset configured from the config dictionary."""
+    return CholecSegDataset(
+        frames,
+        mapping_path=cfg["data"]["mapping"],
+        size=tuple(cfg["preprocess"]["size"]),
+        train=train,
+        augment_settings=cfg["augment"],
+    )   
