@@ -4,6 +4,8 @@ import cv2
 import numpy as np
 import random
 
+from typing import Any
+
 IMAGENET_MEAN = (0.485, 0.456, 0.406)   # RGB
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
@@ -66,7 +68,7 @@ def blur(image, k):
     return cv2.GaussianBlur(image, (k, k), 0)
 
 
-def augment(image, label, ignore_index=255, rng=random,
+def augment(image, label, ignore_index=255, rng: Any = random,
             hflip_p=0.5, 
             rotate_p=0.5, max_angle=10,
             bc_p=0.5, contrast=0.15, brightness=20,
