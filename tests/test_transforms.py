@@ -5,6 +5,7 @@ import pytest
 
 from surgseg.data.transforms import (augment, brightness_contrast, hflip, normalize,
                                      resize_pair, rotate)
+from typing import Any
 
 
 def make_pair():
@@ -57,7 +58,7 @@ def test_augment_never_breaks_the_pair():
     image, label = make_pair()
     for seed in range(20):
         rng = random.Random(seed)
-        img2, lab2 = augment(image, label, 255, rng=rng,
+        img2, lab2 = augment(image, label, 255, rng: Any = random,
                              hflip_p=1, rotate_p=1, bc_p=1, blur_p=1)
         assert img2.shape == image.shape and lab2.shape == label.shape
         assert img2.dtype == np.uint8 and lab2.dtype == np.uint8
