@@ -3,6 +3,7 @@
 data:
   root: data/raw/cholecseg8k           # folder containing video01/, video09/, ...
   mapping: configs/class_mapping.yaml
+  split: configs/split.yaml
 
 preprocess:
   size: [512, 288]                     # (width, height); keeps the 854x480 aspect ratio

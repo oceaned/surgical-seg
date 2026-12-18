@@ -4,18 +4,19 @@ from torch.utils.data import DataLoader
 from surgseg.data.dataset import CholecSegDataset, build_dataset
 from surgseg.data.index import list_frames
 from surgseg.config import load_config
-
+from surgseg.data.split import load_split, split_frames
 
 def main():
     cfg = load_config()
     frames = list_frames(cfg["data"]["root"])
+    sets = split_frames(frames, load_split(cfg["data"]["split"]))
 
-    # A preview of step 2: split BY VIDEO (just an example split for now)
-    train_frames = [f for f in frames if f.video_id != "video01"]
-    val_frames = [f for f in frames if f.video_id == "video01"]
+    for name in ("train", "val", "test"):
+        videos = sorted({f.video_id for f in sets[name]})
+        print(f"{name:<5} {len(sets[name]):>5} frames  {', '.join(videos)}")
 
-    train_ds = build_dataset(cfg, train_frames, train=True)
-    val_ds = build_dataset(cfg, val_frames, train=False)
+    train_ds = build_dataset(cfg, sets["train"], train=True)
+    val_ds = build_dataset(cfg, sets["val"], train=False)
     print("train samples:", len(train_ds), "  val samples:", len(val_ds))
 
     shared = set(train_ds.video_ids()) & set(val_ds.video_ids())

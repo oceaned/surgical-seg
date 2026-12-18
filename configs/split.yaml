@@ -1,0 +1,11 @@
+# Train/val/test split by video, found with scripts/search_split.py.
+# Rules: video01, video09, video12 fixed in train (only real source of blood, cystic duct,
+# hepatic vein, liver ligament and half of connective tissue); val and test each need
+# >= 20 frames of L-hook and of GI tract; frames as close as possible to 70/15/15
+# (5,680 / 1,200 / 1,200 = 70.3 / 14.9 / 14.9 %); ties broken by the weakest evaluable
+# class in test (GI tract, 342 frames).
+# Not evaluable on test: connective tissue, blood, cystic duct, hepatic vein, liver ligament.
+
+train: [video01, video09, video12, video17, video18, video25, video26, video27, video28, video35, video37, video43]
+val: [video24, video55]
+test: [video20, video48, video52]
