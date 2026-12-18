@@ -12,6 +12,45 @@ Pixel-level segmentation of laparoscopic cholecystectomy video into 13 classes
 consecutive frames, annotated at pixel level for 13 classes.
 The data is **not** included in this repo (licence: CC BY-NC-SA 4.0).
 
+## Train/val/test split (by video)
+
+Frames from the same video are nearly identical, so the split is by **video**, never by
+frame. The split is fixed in [`configs/split.yaml`](configs/split.yaml) and was chosen by
+[`scripts/search_split.py`](scripts/search_split.py), which checks all 20,020 ways to pick
+2 val and 3 test videos and applies these rules:
+
+1. **video01, video09 and video12 stay in train.** They are the only real source of blood,
+   cystic duct, hepatic vein, liver ligament and connective tissue, so the model can learn
+   all 13 classes.
+2. **Val and test each contain at least 20 frames of L-hook and of GI tract**, so both
+   instruments and the GI tract can be measured.
+3. **Frame proportions as close as possible to 70 / 15 / 15.**
+4. **Ties broken by the weakest evaluable class in test** (the class with the fewest frames):
+   many splits reach the same proportions because videos are made of 80-frame clips.
+
+| Set | Videos | Frames |
+| --- | --- | --- |
+| Train | video01, 09, 12, 17, 18, 25, 26, 27, 28, 35, 37, 43 | 5,680 (70.3%) |
+| Val | video24, video55 | 1,200 (14.9%) |
+| Test | video20, video48, video52 | 1,200 (14.9%) |
+
+The test set was chosen from label counts only, before any model was trained.
+
+**Evaluable on test (8 classes):** background, abdominal wall, liver, GI tract, fat,
+grasper, L-hook, gallbladder. The weakest is GI tract (342 test frames).
+
+**Not evaluable on test (5 classes):** connective tissue, blood, cystic duct, hepatic vein,
+liver ligament. Each is annotated in only one or two videos (see "What I found"),
+all kept in train. Results for these classes will not be reported.
+
+**Notes**
+- video52 (test) keeps the region outlines coded 255; those pixels are ignored, so its
+  object boundaries are slightly less covered in evaluation.
+- With only 3 test videos, scores depend partly on which videos are in test.
+  Cross-validation by video would reduce this and is a possible extension.
+- Planned extra experiment: train with video12 held out, to see which classes the model
+  confuses with hepatic vein, a class it has never seen.
+
 ### What I found when checking the data
 
 - **Labels:** each frame has 3 masks. I use the *watershed* mask: one value per pixel,
@@ -52,6 +91,7 @@ python scripts/check_labels.py      # visual check: frame | labels | overlay
 python scripts/check_augment.py     # visual check of augmentations
 python scripts/check_dataset.py     # Dataset / DataLoader shapes, split check
 python scripts/class_stats.py       # class statistics -> outputs/class_stats.csv
+python scripts/search_split.py      # search and rank all splits by video
 pytest                              # 19 tests, no dataset needed
 ```
 
@@ -61,7 +101,10 @@ the mask-code -> class mapping is in `configs/class_mapping.yaml`.
 ## Project structure
 
 ```
-configs/              settings and class mapping
+configs/              settings, class mapping, split
+  data.yaml           data path, image size, augmentation
+  class_mapping.yaml  mask code -> class ID
+  split.yaml          train/val/test videos
 src/surgseg/          library code
   config.py           load the config
   data/index.py       find all frames (video, clip, frame number, paths)
@@ -69,6 +112,7 @@ src/surgseg/          library code
   data/transforms.py  resize, augment, normalise (OpenCV)
   data/dataset.py     PyTorch Dataset
   data/stats.py       class statistics
+  data/split.py       load the split, divide frames by video
 scripts/              runnable tools; scripts/exploration/ = how the decisions were made
 tests/                pytest tests on synthetic data
 docs/                 dataset notes
@@ -89,7 +133,7 @@ docs/                 dataset notes
 ## Roadmap
 
 1. ~~Data pipeline~~
-2. Train/val/test split by video
+2. ~~Train/val/test split by video~~
 3. Fine-tune a pretrained segmentation model
 4. Evaluation: per-class IoU, 2-3 random seeds
 5. Optical flow between consecutive frames (OpenCV)
