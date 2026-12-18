@@ -3,3 +3,4 @@ opencv-python
 pyyaml
 torch
 pytest
+segmentation-models-pytorch

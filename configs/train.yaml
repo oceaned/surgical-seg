@@ -1,0 +1,7 @@
+# Model and training settings (step 3)
+
+model:
+  architecture: unet
+  encoder: resnet18          # try resnet34 later
+  encoder_weights: imagenet  # start from ImageNet-pretrained weights
+  num_classes: 13
