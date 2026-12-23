@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import time
 from pathlib import Path
 
 import torch
@@ -28,12 +29,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--epochs", type=int, help="replaces the value in train.yaml")
     parser.add_argument("--max-frames", type=int, help="use only N train and N val frames")
+    parser.add_argument("--workers", type=int, help="replaces num_workers in train.yaml")
+    parser.add_argument("--output-dir", help="replaces output_dir in train.yaml")
     args = parser.parse_args()
 
     data_cfg = load_config("configs/data.yaml")
     train_cfg = load_config("configs/train.yaml")
     settings = train_cfg["training"]
-    epochs = args.epochs or settings["epochs"]
+    if args.epochs is not None:
+        settings["epochs"] = args.epochs
+    if args.workers is not None:
+        settings["num_workers"] = args.workers
+    if args.output_dir is not None:
+        settings["output_dir"] = args.output_dir
+    epochs = settings["epochs"]
     set_seed(settings["seed"])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -59,6 +68,7 @@ def main():
     best_miou = -1.0
     history = []
     for epoch in range(1, epochs + 1):
+        start = time.perf_counter()
         train_loss = train_one_epoch(model, train_loader, loss_fn, optimizer, device)
         val_loss, cm = evaluate(model, val_loader, loss_fn, device, num_classes)
         miou = mean_iou(cm.iou(), split["evaluable_classes"])
@@ -71,7 +81,7 @@ def main():
                         "epoch": epoch, "val_miou": miou}, out_dir / "best.pt")
             note = "  <- best, saved"
         print(f"epoch {epoch:>3}: train loss {train_loss:.3f}  val loss {val_loss:.3f}  "
-              f"val mIoU {miou:.3f}{note}")
+              f"val mIoU {miou:.3f}  ({time.perf_counter() - start:.0f} s){note}")
 
         with open(out_dir / "history.csv", "w", newline="") as f:
             writer = csv.writer(f)
