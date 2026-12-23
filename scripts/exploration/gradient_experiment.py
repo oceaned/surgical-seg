@@ -16,6 +16,7 @@ def train(lr, steps=5):
         prediction = w * x
         loss = (prediction - y) ** 2
         loss.backward()
+        assert w.grad is not None      # backward() has just filled it
         optimizer.step()
         print(f"step {step}: w = {w_before:7.3f}  loss = {loss.item():8.3f}  "
               f"gradient = {w.grad.item():8.3f}  ->  new w = {w.item():7.3f}")
