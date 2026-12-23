@@ -9,3 +9,7 @@
 train: [video01, video09, video12, video17, video18, video25, video26, video27, video28, video35, video37, video43]
 val: [video24, video55]
 test: [video20, video48, video52]
+
+
+# Classes scored in the mIoU: enough frames in train, val and test (see README).
+evaluable_classes: [0, 1, 2, 3, 4, 5, 9, 10]

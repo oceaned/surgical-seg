@@ -92,7 +92,7 @@ python scripts/check_augment.py     # visual check of augmentations
 python scripts/check_dataset.py     # Dataset / DataLoader shapes, split check
 python scripts/class_stats.py       # class statistics -> outputs/class_stats.csv
 python scripts/search_split.py      # search and rank all splits by video
-pytest                              # 19 tests, no dataset needed
+pytest                              # 33 tests, no dataset needed
 ```
 
 Settings (data path, image size, augmentation) are in `configs/data.yaml`;
@@ -105,6 +105,9 @@ configs/              settings, class mapping, split
   data.yaml           data path, image size, augmentation
   class_mapping.yaml  mask code -> class ID
   split.yaml          train/val/test videos
+  models.py           U-Net with a pretrained encoder
+  losses.py           cross-entropy that skips ignored pixels
+  metrics.py          confusion matrix, IoU per class, mIoU
 src/surgseg/          library code
   config.py           load the config
   data/index.py       find all frames (video, clip, frame number, paths)
