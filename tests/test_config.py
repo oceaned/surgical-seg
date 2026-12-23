@@ -26,3 +26,9 @@ def test_env_variable_overrides_data_root(monkeypatch):
     monkeypatch.setenv("CHOLECSEG_ROOT", "/somewhere/else")
     cfg = load_config(CONFIG)
     assert cfg["data"]["root"] == "/somewhere/else"
+
+
+def test_env_variable_does_not_break_the_training_config(monkeypatch):
+    monkeypatch.setenv("CHOLECSEG_ROOT", "/somewhere/else")
+    cfg = load_config(CONFIG.with_name("train.yaml"))     # this file has no "data" section
+    assert "data" not in cfg

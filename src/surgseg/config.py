@@ -13,6 +13,6 @@ def load_config(path: str | Path = "configs/data.yaml"):
     """
     with open(path) as f:
         cfg = yaml.safe_load(f)
-    if os.environ.get("CHOLECSEG_ROOT"):
+    if "data" in cfg and os.environ.get("CHOLECSEG_ROOT"):
         cfg["data"]["root"] = os.environ["CHOLECSEG_ROOT"]
     return cfg
