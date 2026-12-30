@@ -4,3 +4,4 @@ pyyaml
 torch
 pytest
 segmentation-models-pytorch
+matplotlib

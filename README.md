@@ -72,6 +72,34 @@ all kept in train. Results for these classes will not be reported.
 
 Details: [`docs/dataset_description.md`](docs/dataset_description.md).
 
+## Baseline results (validation)
+
+U-Net with an ImageNet-pretrained ResNet18 encoder, 512 x 288 input, cross-entropy without
+class weights, AdamW, 20 epochs on one Tesla T4 (about 1 h 30). The checkpoint with the best
+val mIoU is kept (epoch 15).
+
+| Class | IoU | Pixels found | Most often mistaken for |
+| --- | --- | --- | --- |
+| Black background | 0.985 | 99.4% | Abdominal wall (0.2%) |
+| Liver | 0.843 | 92.3% | Fat (2.6%) |
+| Abdominal wall | 0.812 | 84.4% | Fat (7.4%) |
+| Fat | 0.729 | 93.8% | Liver (2.2%) |
+| Gallbladder | 0.675 | 79.6% | Abdominal wall (6.2%) |
+| L-hook | 0.616 | 94.8% | Grasper (3.3%) |
+| Grasper | 0.600 | 87.6% | L-hook (4.4%) |
+| GI tract | 0.573 | 59.7% | Gallbladder (18.7%) |
+| **mIoU (8 classes)** | **0.729** | | |
+
+See the [training curves](docs/images/baseline_curves.png).
+
+- Val mIoU is already 0.694 after one epoch and then varies between 0.63 and 0.73: neighbouring
+  frames are nearly identical, so more epochs add little.
+- Train loss (0.05) is far below val loss (0.40-0.66): the model overfits to the 12 training videos.
+- Instruments are mostly found, but many other pixels are also labelled as instruments, which
+  lowers their IoU.
+- **Limits:** one seed, 2 val videos (the L-hook is in only one of them), and the checkpoint was
+  chosen on these same videos, so these scores are optimistic. The test videos are still unused.
+
 ## Setup
 
 ```bash
@@ -93,6 +121,9 @@ python scripts/check_dataset.py     # Dataset / DataLoader shapes, split check
 python scripts/class_stats.py       # class statistics -> outputs/class_stats.csv
 python scripts/search_split.py      # search and rank all splits by video
 python scripts/train.py             # train; add --epochs 2 --max-frames 16 for a quick check
+python scripts/overfit_check.py     # check: memorise 16 images (a few minutes on CPU)
+python scripts/plot_history.py outputs/runs/baseline   # training curves
+python scripts/analyse_val.py outputs/runs/baseline    # IoU per class and pictures, on val
 pytest                              # 37 tests, no dataset needed
 ```
 
@@ -113,6 +144,7 @@ src/surgseg/          library code
   losses.py           cross-entropy that skips ignored pixels
   metrics.py          confusion matrix, IoU per class, mIoU
   training.py         training and evaluation loops
+  visualize.py        pictures: photo | true label | prediction
   data/index.py       find all frames (video, clip, frame number, paths)
   data/masks.py       read images and masks, codes -> class IDs, colouring
   data/transforms.py  resize, augment, normalise (OpenCV)
@@ -140,7 +172,7 @@ docs/                 dataset notes
 
 1. ~~Data pipeline~~
 2. ~~Train/val/test split by video~~
-3. Fine-tune a pretrained segmentation model
+3. ~~Fine-tune a pretrained segmentation model~~
 4. Evaluation: per-class IoU, 2-3 random seeds
 5. Optical flow between consecutive frames (OpenCV)
 6. ONNX export, inference with `cv2.dnn`, latency / FPS

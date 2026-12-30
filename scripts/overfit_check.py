@@ -1,41 +1,23 @@
 """Overfit check: a correct training pipeline must be able to memorise 16 images."""
 
 import time
-from pathlib import Path
 
-import cv2
-import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
 from surgseg.config import load_config
 from surgseg.data.dataset import build_dataset
 from surgseg.data.index import list_frames
-from surgseg.data.masks import colorize, read_image
 from surgseg.data.split import load_split, split_frames
 from surgseg.losses import build_loss
 from surgseg.models import build_model
 from surgseg.training import evaluate, set_seed, train_one_epoch
+from surgseg.visualize import save_predictions
 
 N_IMAGES = 16
 EPOCHS = 100
 SIZE = [256, 160]       # half size, to be fast on a CPU; both must be multiples of 32
 
-
-def save_pictures(model, dataset, device, path):
-    """Save 4 rows of: image | true label | prediction."""
-    model.eval()
-    rows = []
-    for i in range(0, len(dataset), len(dataset) // 4):
-        image, label = dataset[i]
-        with torch.no_grad():
-            logits = model(image.unsqueeze(0).to(device))
-        prediction = logits.argmax(dim=1)[0].cpu().numpy()
-        photo = cv2.resize(read_image(dataset.frames[i].image), dataset.size)
-        rows.append(np.hstack([photo, colorize(label.numpy()), colorize(prediction)]))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(path), cv2.cvtColor(np.vstack(rows), cv2.COLOR_RGB2BGR))
-    print("saved", path)
 
 
 def main():
@@ -67,8 +49,8 @@ def main():
     for class_id, value in enumerate(cm.iou().tolist()):
         print(f"  {class_id:>2} {dataset.names[class_id]:<24} {value:.3f}")
 
-    save_pictures(model, dataset, device, Path("outputs/overfit_check.png"))
-
+    save_predictions(model, dataset, range(0, N_IMAGES, 4), device, "outputs/overfit_check.png")
+    print("saved outputs/overfit_check.png")
 
 if __name__ == "__main__":
     main()
