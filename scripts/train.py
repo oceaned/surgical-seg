@@ -31,6 +31,7 @@ def main():
     parser.add_argument("--max-frames", type=int, help="use only N train and N val frames")
     parser.add_argument("--workers", type=int, help="replaces num_workers in train.yaml")
     parser.add_argument("--output-dir", help="replaces output_dir in train.yaml")
+    parser.add_argument("--seed", type=int, help="replaces seed in train.yaml")
     args = parser.parse_args()
 
     data_cfg = load_config("configs/data.yaml")
@@ -42,6 +43,8 @@ def main():
         settings["num_workers"] = args.workers
     if args.output_dir is not None:
         settings["output_dir"] = args.output_dir
+    if args.seed is not None:
+        settings["seed"] = args.seed
     epochs = settings["epochs"]
     set_seed(settings["seed"])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -54,7 +57,8 @@ def main():
     batch_size, workers = settings["batch_size"], settings["num_workers"]
     train_loader = DataLoader(train_ds, batch_size, shuffle=True, num_workers=workers)
     val_loader = DataLoader(val_ds, batch_size, shuffle=False, num_workers=workers)
-    print(f"{len(train_ds)} train images, {len(val_ds)} val images, device: {device}")
+    print(f"{len(train_ds)} train images, {len(val_ds)} val images, "
+          f"device: {device}, seed: {settings['seed']}")
 
     # Model
     num_classes = train_cfg["model"]["num_classes"]
